@@ -1,0 +1,2614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:,">
+  <title>INVARIANCE — Multi-Method Psychometric &amp; Measurement-Invariance Auditor</title>
+  <style>
+    :root {
+      --bg-page: #f8f9fa;
+      --bg-card: #ffffff;
+      --bg-header: #f1f3f5;
+      --border: #dee2e6;
+      --border-strong: #ced4da;
+      --text-primary: #212529;
+      --text-secondary: #495057;
+      --text-muted: #6c757d;
+      --accent-navy: #1e3a5f;
+      --accent-navy-light: #2b547e;
+      --accent-crimson: #a63a3a;
+      --accent-amber: #8a5a00;
+      --accent-neutral: #6c757d;
+      --row-selected: #eef2f6;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Sticky Header & Tab Navigation */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px 0 20px;
+    }
+
+    .brand-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--accent-navy);
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-left: 8px;
+      font-weight: 400;
+      letter-spacing: 0;
+    }
+
+    .brand-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .license-details {
+      margin-top: 12px;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background-color: var(--bg-page);
+      padding: 10px 12px;
+    }
+
+    .license-details summary {
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-navy);
+      user-select: none;
+    }
+
+    .license-text {
+      margin: 10px 0 0 0;
+      font-size: 11.5px;
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
+    .tab-bar {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-top: 1px solid var(--border);
+      padding-top: 4px;
+    }
+
+    .tab-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: var(--bg-page);
+    }
+
+    .tab-btn.active {
+      color: var(--accent-navy);
+      font-weight: 600;
+      border-bottom-color: var(--accent-navy);
+    }
+
+    /* Main Layout */
+    .main-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .tab-panel {
+      display: none;
+      width: 100%;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Grids & Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .grid-asym {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2, .grid-asym {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      min-width: 0;
+    }
+
+    .grid-2 > .card,
+    .grid-asym > .card {
+      margin-bottom: 0;
+    }
+
+    .kpi-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 14px 16px;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .card-desc {
+      margin: 4px 0 0 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Form Controls & Buttons */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      padding: 6px 8px;
+      font-size: 12px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-navy);
+    }
+
+    textarea {
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn {
+      appearance: none;
+      border-radius: 3px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-header);
+      border-color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-navy);
+      border-color: var(--accent-navy);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-navy-light);
+      border-color: var(--accent-navy-light);
+    }
+
+    .btn-sm {
+      padding: 4px 10px;
+      font-size: 11px;
+    }
+
+    .btn-toggle.active {
+      background-color: var(--accent-navy);
+      border-color: var(--accent-navy);
+      color: #ffffff;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background-color: var(--bg-card);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      background-color: var(--bg-card);
+    }
+
+    table.data-table th {
+      text-align: left;
+      padding: 8px 10px;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-weight: 600;
+      white-space: nowrap;
+      font-size: 11px;
+    }
+
+    table.data-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-primary);
+      white-space: nowrap;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    table.data-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    table.data-table tbody tr:hover td {
+      background-color: var(--bg-page);
+    }
+
+    table.data-table tbody tr.selected-row td {
+      background-color: var(--row-selected);
+      font-weight: 600;
+    }
+
+    table.data-table th.num,
+    table.data-table td.num {
+      text-align: right;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      border: 1px solid transparent;
+    }
+
+    .badge-a {
+      background-color: #eef2f6;
+      color: var(--accent-navy);
+      border-color: #c5d3e0;
+    }
+
+    .badge-b {
+      background-color: #fdf6e7;
+      color: var(--accent-amber);
+      border-color: #e6d0a2;
+    }
+
+    .badge-c {
+      background-color: #fbecec;
+      color: var(--accent-crimson);
+      border-color: #e0b4b4;
+    }
+
+    .audit-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 2px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      border: 1px solid #c5d3e0;
+      background-color: #eef2f6;
+      color: var(--accent-navy);
+      font-weight: 600;
+    }
+
+    .audit-status.warn {
+      border-color: #e0b4b4;
+      background-color: #fbecec;
+      color: var(--accent-crimson);
+    }
+
+    /* Canvas Containers */
+    .canvas-wrap {
+      width: 100%;
+      height: 320px;
+      position: relative;
+      overflow: hidden;
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+    }
+
+    .canvas-wrap.tall {
+      height: 360px;
+    }
+
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-tooltip {
+      position: absolute;
+      pointer-events: none;
+      display: none;
+      background-color: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+      z-index: 5;
+      white-space: nowrap;
+    }
+
+    /* Checkbox Pill List */
+    .item-checklist {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .item-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 3px;
+      background-color: var(--bg-page);
+      font-size: 11px;
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .item-check input {
+      margin: 0;
+      accent-color: var(--accent-navy);
+    }
+
+    /* Legend */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      display: inline-block;
+      width: 14px;
+      height: 3px;
+    }
+
+    .legend-swatch.dashed {
+      border-top: 2px dashed var(--accent-neutral);
+      height: 0;
+    }
+
+    /* Notes & Status */
+    .footnote {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      border-left: 2px solid var(--border-strong);
+      padding-left: 10px;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 50;
+      background-color: var(--bg-card);
+      color: var(--text-primary);
+      border: 1px solid var(--accent-navy);
+      border-radius: 3px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-family: var(--font-mono);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      display: none;
+    }
+
+    .app-footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--bg-card);
+      padding: 14px 20px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      margin-top: 24px;
+    }
+
+    .file-input-label {
+      display: inline-block;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-row">
+        <div>
+          <h1 class="brand-title">INVARIANCE<span class="brand-subtitle">Multi-Method Psychometric &amp; Measurement-Invariance Auditor</span></h1>
+        </div>
+        <div class="brand-meta" id="header-meta">Deterministic Client-Side Engine | Zero External Dependencies</div>
+        <div class="brand-meta">&copy; 2026 Umme Amara Talib &middot; MIT License</div>
+      </div>
+      <nav class="tab-bar" role="tablist" aria-label="Analysis Modules">
+        <button class="tab-btn active" data-tab="tab-data" role="tab" aria-selected="true">1. Data &amp; Generator</button>
+        <button class="tab-btn" data-tab="tab-ctt" role="tab" aria-selected="false">2. CTT &amp; Reliability</button>
+        <button class="tab-btn" data-tab="tab-irt" role="tab" aria-selected="false">3. 2PL IRT &amp; TIF</button>
+        <button class="tab-btn" data-tab="tab-fa" role="tab" aria-selected="false">4. Factor Structure &amp; PA</button>
+        <button class="tab-btn" data-tab="tab-dif" role="tab" aria-selected="false">5. Invariance &amp; DIF</button>
+        <button class="tab-btn" data-tab="tab-export" role="tab" aria-selected="false">6. Export / LaTeX</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;">
+      <div id="self-check-badge" class="audit-status" role="status" aria-live="polite">Self-Check: Pending</div>
+      <div class="mono" style="font-size:11px;color:var(--text-secondary);">Author: Umme Amara Talib (2026) &middot; Offline Deterministic Audit</div>
+    </div>
+
+    <!-- TAB 1: DATA & GENERATOR -->
+    <section id="tab-data" class="tab-panel active">
+      <div class="kpi-grid" id="data-kpis"></div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Synthetic Dataset Generator (Seeded Mulberry32)</h2>
+              <p class="card-desc">Generates dichotomous (0/1) responses from a 2PL latent trait model with configurable DIF injection.</p>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="gen-seed">PRNG Seed</label>
+              <input type="number" id="gen-seed" value="202604" />
+            </div>
+            <div class="field">
+              <label for="gen-na">Group A (N_A)</label>
+              <input type="number" id="gen-na" value="200" min="30" max="2000" />
+            </div>
+            <div class="field">
+              <label for="gen-nb">Group B (N_B)</label>
+              <input type="number" id="gen-nb" value="200" min="30" max="2000" />
+            </div>
+            <div class="field">
+              <label for="gen-k">Items (k)</label>
+              <input type="number" id="gen-k" value="10" min="4" max="25" />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="gen-shift">Group B Mean Shift (Δθ)</label>
+              <input type="number" id="gen-shift" value="0.00" step="0.1" min="-2" max="2" />
+            </div>
+            <div class="field">
+              <label for="gen-unif">Uniform DIF Magnitude (Δb on item4)</label>
+              <input type="number" id="gen-unif" value="1.25" step="0.05" min="0" max="3" />
+            </div>
+            <div class="field">
+              <label for="gen-nonunif">Non-Uniform DIF (Δa on item8)</label>
+              <input type="number" id="gen-nonunif" value="1.10" step="0.05" min="0" max="2.5" />
+            </div>
+          </div>
+          <div class="btn-group">
+            <button id="btn-generate" class="btn btn-primary">Generate Dataset</button>
+            <button id="btn-reset-default" class="btn">Restore Default (N=400, k=10)</button>
+          </div>
+          <p class="footnote">
+            Default dataset uses seed <span class="mono">202604</span>, <span class="mono">N_A = 200</span>, <span class="mono">N_B = 200</span>, <span class="mono">k = 10</span>. Uniform DIF shifts difficulty on <span class="mono">item4</span>; non-uniform DIF shifts discrimination on <span class="mono">item8</span>.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">CSV Input &amp; Validator</h2>
+              <p class="card-desc">Paste CSV or upload a <span class="mono">.csv</span> file with header <span class="mono">group,item1,item2,...</span> (groups: A/B or 0/1).</p>
+            </div>
+          </div>
+          <div class="field" style="margin-bottom: 12px;">
+            <label for="csv-input">Raw CSV Data</label>
+            <textarea id="csv-input" rows="7" placeholder="group,item1,item2,item3,item4&#10;A,1,0,1,1&#10;B,0,1,0,1"></textarea>
+          </div>
+          <div class="btn-group">
+            <button id="btn-parse-csv" class="btn btn-primary">Parse &amp; Audit CSV</button>
+            <label class="btn file-input-label" for="csv-file">Upload .CSV File</label>
+            <input type="file" id="csv-file" accept=".csv,text/csv" />
+            <button id="btn-load-sample-csv" class="btn">Show Active Dataset CSV</button>
+          </div>
+          <div id="csv-status" class="footnote">Ready. Active dataset passes dichotomous validation.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Dataset Preview (First 25 Rows)</h2>
+            <p class="card-desc">Verify group assignment, binary item coding (0/1), and total raw scores.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="table-preview"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CTT & RELIABILITY -->
+    <section id="tab-ctt" class="tab-panel">
+      <div class="kpi-grid" id="ctt-kpis"></div>
+
+      <div class="grid-asym">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Inter-Item Matrix Heatmap</h2>
+              <p class="card-desc">Pearson correlation (r) or sample covariance (s_ij) matrix across all items.</p>
+            </div>
+            <div class="btn-group">
+              <button id="btn-mat-corr" class="btn btn-sm btn-toggle active">Correlation (r)</button>
+              <button id="btn-mat-cov" class="btn btn-sm btn-toggle">Covariance (S)</button>
+            </div>
+          </div>
+          <div class="canvas-wrap tall">
+            <canvas id="canvas-heatmap"></canvas>
+            <div id="heatmap-tooltip" class="canvas-tooltip"></div>
+          </div>
+          <p class="footnote">
+            Positive associations are shaded in academic navy (<span class="mono">#1e3a5f</span>); negative associations in terracotta (<span class="mono">#a63a3a</span>). Hover any cell for exact value.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Group Score Distributions &amp; Summary</h2>
+              <p class="card-desc">Descriptive statistics for raw total scores across pooled and subgroup samples.</p>
+            </div>
+          </div>
+          <div class="table-wrap" style="margin-bottom: 14px;">
+            <table class="data-table" id="table-ctt-summary"></table>
+          </div>
+          <div class="footnote">
+            <strong>McDonald’s ω<sub>t</sub>:</strong> Computed from the standardized 1-factor loadings extracted via exact Jacobi eigenvalue decomposition of the pooled correlation matrix.<br />
+            <strong>SEM:</strong> Standard Error of Measurement (<span class="mono">SD × √(1 − α)</span>).
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Classical Item Analysis</h2>
+            <p class="card-desc">Item difficulty (p-value), corrected item-total correlation (r<sub>it</sub>), and Cronbach’s α if item deleted.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="table-ctt-items"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 2PL IRT & TIF -->
+    <section id="tab-irt" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Item Characteristic Curves (2PL IRT)</h2>
+            <p class="card-desc">Toggle items to inspect <span class="mono">P(X=1 | θ) = 1 / (1 + exp(−a(θ − b)))</span>. Hover plot for exact values.</p>
+          </div>
+          <div class="btn-group">
+            <button id="btn-icc-all" class="btn btn-sm">Select All</button>
+            <button id="btn-icc-none" class="btn btn-sm">Select None</button>
+          </div>
+        </div>
+        <div class="item-checklist" id="icc-checklist"></div>
+        <div class="canvas-wrap tall">
+          <canvas id="canvas-icc"></canvas>
+          <div id="icc-tooltip" class="canvas-tooltip"></div>
+        </div>
+      </div>
+
+      <div class="grid-asym">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Test Information Function &amp; Conditional SE</h2>
+              <p class="card-desc">Total Fisher information <span class="mono">I(θ)</span> and <span class="mono">SE(θ) = 1 / √I(θ)</span> across latent trait <span class="mono">θ ∈ [−4, 4]</span>.</p>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="canvas-tif"></canvas>
+            <div id="tif-tooltip" class="canvas-tooltip"></div>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-navy);"></span>Test Information I(θ)</span>
+            <span class="legend-item"><span class="legend-swatch dashed"></span>Conditional SE(θ)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Regularized 2PL Parameters (Pooled)</h2>
+              <p class="card-desc">Bounded MMLE/EM estimation (<span class="mono">a ∈ [0.25, 3.50]</span>, <span class="mono">b ∈ [−3.50, 3.50]</span>).</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="table-irt-params"></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FACTOR STRUCTURE & PA -->
+    <section id="tab-fa" class="tab-panel">
+      <div class="kpi-grid" id="fa-kpis"></div>
+
+      <div class="grid-asym">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Scree Plot &amp; Horn’s Parallel Analysis</h2>
+              <p class="card-desc">Observed correlation eigenvalues vs. 95th-percentile eigenvalues from seeded random uncorrelated data.</p>
+            </div>
+            <div class="btn-group">
+              <label for="pa-iters" style="font-size: 11px; color: var(--text-secondary);">PA Iter:</label>
+              <select id="pa-iters" style="width: 72px;">
+                <option value="50" selected>50</option>
+                <option value="75">75</option>
+                <option value="100">100</option>
+              </select>
+              <button id="btn-rerun-pa" class="btn btn-sm">Recalculate</button>
+            </div>
+          </div>
+          <div class="canvas-wrap tall">
+            <canvas id="canvas-scree"></canvas>
+            <div id="scree-tooltip" class="canvas-tooltip"></div>
+          </div>
+          <div class="legend">
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-navy);"></span>Observed Eigenvalue (λ)</span>
+            <span class="legend-item"><span class="legend-swatch dashed"></span>Horn's PA 95th Percentile</span>
+            <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-crimson);"></span>Kaiser Criterion (λ = 1.0)</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Eigenvalues &amp; Variance Explained</h2>
+              <p class="card-desc">Exact Jacobi decomposition of the pooled Pearson correlation matrix.</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table" id="table-fa-eigs"></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">1-Factor &amp; 2-Factor Loadings, Communalities (h²), Uniquenesses (u²)</h2>
+            <p class="card-desc">Standardized component loadings derived from the leading eigenvectors scaled by √λ.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="table-fa-loadings"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: INVARIANCE & DIF -->
+    <section id="tab-dif" class="tab-panel">
+      <div class="kpi-grid" id="dif-kpis"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Mantel–Haenszel DIF &amp; Group 2PL Comparison</h2>
+            <p class="card-desc">Click any item row to inspect its Group A vs. Group B Item Characteristic Curve divergence below.</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="table-dif"></table>
+        </div>
+        <p class="footnote">
+          <strong>ETS Δ<sub>MH</sub> Classification:</strong> <span class="badge badge-a">A</span> Negligible (<span class="mono">|Δ_MH| &lt; 1.0</span> or n.s.),
+          <span class="badge badge-b">B</span> Moderate (<span class="mono">1.0 ≤ |Δ_MH| &lt; 1.5</span> and <span class="mono">p &lt; .05</span>),
+          <span class="badge badge-c">C</span> Large (<span class="mono">|Δ_MH| ≥ 1.5</span> and <span class="mono">p &lt; .05</span>).
+          <span class="mono">Δ_MH = −2.35 · ln(α_MH)</span>. Negative Δ<sub>MH</sub> indicates item favors Group A (reference).
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title" id="dif-plot-title">Group A vs. Group B ICC Divergence</h2>
+            <p class="card-desc">Shaded region represents the unsigned area <span class="mono">∫ |P_A(θ) − P_B(θ)| dθ</span> across <span class="mono">θ ∈ [−4, 4]</span>.</p>
+          </div>
+          <div id="dif-plot-badge"></div>
+        </div>
+        <div class="canvas-wrap tall">
+          <canvas id="canvas-dif-icc"></canvas>
+          <div id="dif-tooltip" class="canvas-tooltip"></div>
+        </div>
+        <div class="legend">
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-navy);"></span>Group A (Reference)</span>
+          <span class="legend-item"><span class="legend-swatch" style="background: var(--accent-crimson);"></span>Group B (Focal)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: EXPORT / LATEX -->
+    <section id="tab-export" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Publication-Grade LaTeX Export (<span class="mono">booktabs</span>)</h2>
+            <p class="card-desc">Formatted tables for CTT Reliability Summary, Factor Loadings, 2PL IRT Parameters, and Mantel–Haenszel DIF Audit.</p>
+          </div>
+          <div class="btn-group">
+            <button id="btn-copy-latex" class="btn btn-primary">Copy LaTeX</button>
+            <button id="btn-dl-json" class="btn">Download JSON Diagnostics</button>
+            <button id="btn-dl-csv" class="btn">Download Dataset CSV</button>
+          </div>
+        </div>
+        <textarea id="latex-output" readonly rows="28" style="width: 100%; background-color: #fbfcfd;"></textarea>
+        <div class="btn-group" style="margin-top: 12px;">
+          <button id="btn-copy-bibtex" class="btn btn-sm">Copy BibTeX Citation</button>
+          <button id="btn-copy-citation" class="btn btn-sm">Copy CITATION.cff</button>
+          <button id="btn-copy-license" class="btn btn-sm">Copy MIT License</button>
+        </div>
+        <div class="grid-2" style="margin-top: 12px; margin-bottom: 0;">
+          <div class="field">
+            <label for="bibtex-output">BibTeX Entry</label>
+            <textarea id="bibtex-output" readonly rows="7" style="background-color: #fbfcfd;"></textarea>
+          </div>
+          <div class="field">
+            <label for="citation-cff-output">CITATION.cff Snippet</label>
+            <textarea id="citation-cff-output" readonly rows="7" style="background-color: #fbfcfd;"></textarea>
+          </div>
+        </div>
+        <details class="license-details" id="export-license-details">
+          <summary>MIT License (Copyright &copy; 2026 Umme Amara Talib)</summary>
+          <pre class="license-text" id="mit-license-text"></pre>
+        </details>
+        <div class="footnote">
+          <strong>Credit &amp; License:</strong> Authored by <strong>Umme Amara Talib</strong> (2026). Released under the MIT License for academic, clinical, and open-source research use with attribution.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="app-footer">
+    INVARIANCE &mdash; Deterministic Psychometric &amp; Measurement-Invariance Auditor &middot; &copy; 2026 Umme Amara Talib &middot; <a href="#export-license-details" id="footer-license-link" style="color: var(--accent-navy); text-decoration: none; font-weight: 600;">MIT License</a> &middot; All computation executed locally in browser JS.
+  </footer>
+
+<script>
+(function () {
+  "use strict";
+
+  // =========================================================================
+  // 1. STATE & CONSTANTS
+  // =========================================================================
+  const ATTRIBUTION = {
+    title: "INVARIANCE — Multi-Method Psychometric & Measurement-Invariance Auditor",
+    author: "Umme Amara Talib",
+    year: 2026,
+    license: "MIT",
+    version: "1.0.0"
+  };
+
+  const MIT_LICENSE_TEXT = [
+    "MIT License",
+    "",
+    `Copyright (c) ${ATTRIBUTION.year} ${ATTRIBUTION.author}`,
+    "",
+    "Permission is hereby granted, free of charge, to any person obtaining a copy",
+    "of this software and associated documentation files (the \"Software\"), to deal",
+    "in the Software without restriction, including without limitation the rights",
+    "to use, copy, modify, merge, publish, distribute, sublicense, and/or sell",
+    "copies of the Software, and to permit persons to whom the Software is",
+    "furnished to do so, subject to the following conditions:",
+    "",
+    "The above copyright notice and this permission notice shall be included in all",
+    "copies or substantial portions of the Software.",
+    "",
+    "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR",
+    "IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,",
+    "FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE",
+    "AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER",
+    "LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,",
+    "OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE",
+    "SOFTWARE."
+  ].join("\n");
+
+  const PALETTE = [
+    "#1e3a5f", "#2b547e", "#a63a3a", "#495057", "#6c757d",
+    "#8a5a00", "#3d5a80", "#7f4f24", "#5c677d", "#9e2a2b"
+  ];
+
+  const state = {
+    groups: [],       // array of "A" | "B"
+    matrix: [],       // N x k binary (0/1)
+    itemNames: [],    // ["item1", ...]
+    seed: 202604,
+    paIters: 50,
+    matrixMode: "corr", // "corr" | "cov"
+    selectedIccItems: new Set(),
+    selectedDifItem: 3, // default to item4 (index 3)
+    activeTab: "tab-data",
+    results: null,
+    selfCheck: { ok: false, nonFiniteCount: 0, summary: "Pending" },
+    // Hover cache for tooltips
+    plotMeta: {}
+  };
+
+  // =========================================================================
+  // 2. SEEDED PRNG & PROBABILITY HELPERS
+  // =========================================================================
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0;
+      a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function makeGaussian(rng) {
+    let spare = null;
+    return function () {
+      if (spare !== null) {
+        const val = spare;
+        spare = null;
+        return val;
+      }
+      let u = 0, v = 0;
+      while (u === 0) u = rng();
+      while (v === 0) v = rng();
+      const mag = Math.sqrt(-2.0 * Math.log(u));
+      spare = mag * Math.sin(2.0 * Math.PI * v);
+      return mag * Math.cos(2.0 * Math.PI * v);
+    };
+  }
+
+  function sigmoid(x) {
+    if (x >= 35) return 1.0 - 1e-15;
+    if (x <= -35) return 1e-15;
+    return 1.0 / (1.0 + Math.exp(-x));
+  }
+
+  function clamp(val, lo, hi) {
+    if (!Number.isFinite(val)) return lo;
+    return Math.max(lo, Math.min(hi, val));
+  }
+
+  function countNonFinite(val, seen) {
+    if (val === null || val === undefined) return 0;
+    if (typeof val === "number") return Number.isFinite(val) ? 0 : 1;
+    if (typeof val !== "object") return 0;
+    if (seen.has(val)) return 0;
+    seen.add(val);
+    let count = 0;
+    if (Array.isArray(val)) {
+      for (let i = 0; i < val.length; i++) count += countNonFinite(val[i], seen);
+    } else {
+      for (const k of Object.keys(val)) count += countNonFinite(val[k], seen);
+    }
+    return count;
+  }
+
+  // Complementary error function approximation for chi-square (df=1) p-value
+  function erfcApprox(x) {
+    const z = Math.abs(x);
+    const t = 1.0 / (1.0 + 0.5 * z);
+    const r = t * Math.exp(
+      -z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 +
+      t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 +
+      t * (-0.82215223 + t * 0.17087277))))))))
+    );
+    return x >= 0 ? r : 2.0 - r;
+  }
+
+  function chiSquare1PValue(chi2) {
+    if (!Number.isFinite(chi2) || chi2 <= 0) return 1.0;
+    return clamp(erfcApprox(Math.sqrt(chi2 / 2.0)), 0, 1);
+  }
+
+  // =========================================================================
+  // 3. SYNTHETIC DATASET GENERATOR & CSV PARSER
+  // =========================================================================
+  function generateSyntheticData(opts) {
+    const seed = Number.isFinite(opts.seed) ? Math.floor(opts.seed) : 202604;
+    const nA = clamp(Math.floor(opts.nA || 200), 30, 2000);
+    const nB = clamp(Math.floor(opts.nB || 200), 30, 2000);
+    const k = clamp(Math.floor(opts.k || 10), 4, 25);
+    const shiftB = Number.isFinite(opts.shiftB) ? opts.shiftB : 0.0;
+    const unifDif = Number.isFinite(opts.unifDif) ? opts.unifDif : 1.25;
+    const nonUnifDif = Number.isFinite(opts.nonUnifDif) ? opts.nonUnifDif : 1.10;
+
+    const rng = mulberry32(seed);
+    const randn = makeGaussian(rng);
+
+    const itemNames = [];
+    const trueA = [];
+    const trueB = [];
+    for (let j = 0; j < k; j++) {
+      itemNames.push("item" + (j + 1));
+      trueA.push(0.85 + 0.95 * ((j % 4) / 3) + (rng() - 0.5) * 0.25);
+      trueB.push(-1.35 + (2.7 * j) / Math.max(1, k - 1) + (rng() - 0.5) * 0.2);
+    }
+
+    const groups = [];
+    const matrix = [];
+    const totalN = nA + nB;
+
+    for (let i = 0; i < totalN; i++) {
+      const grp = i < nA ? "A" : "B";
+      const theta = randn() + (grp === "B" ? shiftB : 0);
+      const row = new Array(k);
+      for (let j = 0; j < k; j++) {
+        let a = trueA[j];
+        let b = trueB[j];
+        if (grp === "B") {
+          if (j === 3) b += unifDif;         // Uniform DIF on item4
+          if (j === 7) a = Math.max(0.3, a + nonUnifDif); // Non-uniform DIF on item8
+        }
+        const p = sigmoid(a * (theta - b));
+        row[j] = rng() < p ? 1 : 0;
+      }
+      groups.push(grp);
+      matrix.push(row);
+    }
+
+    return { groups, matrix, itemNames, seed };
+  }
+
+  function parseCsvText(text) {
+    const lines = text
+      .split(/\r?\n/)
+      .map(l => l.trim())
+      .filter(l => l.length > 0);
+    if (lines.length < 10) {
+      throw new Error("CSV must contain a header and at least 10 valid response rows.");
+    }
+
+    const header = lines[0].split(",").map(h => h.trim());
+    if (header.length < 4) {
+      throw new Error("CSV must contain a group column and at least 3 item columns.");
+    }
+
+    const itemNames = header.slice(1).map((h, i) => h || ("item" + (i + 1)));
+    const k = itemNames.length;
+    const groups = [];
+    const matrix = [];
+    const seenLabels = new Map();
+
+    for (let r = 1; r < lines.length; r++) {
+      const parts = lines[r].split(",").map(p => p.trim());
+      if (parts.length !== header.length) {
+        throw new Error(`Row ${r + 1} has ${parts.length} columns; expected ${header.length}.`);
+      }
+      const rawGrp = parts[0].toUpperCase();
+      if (!rawGrp) throw new Error(`Row ${r + 1} has an empty group label.`);
+      if (!seenLabels.has(rawGrp)) {
+        if (seenLabels.size >= 2) {
+          throw new Error(`Found more than 2 group labels (${Array.from(seenLabels.keys()).join(", ")}, ${rawGrp}).`);
+        }
+        seenLabels.set(rawGrp, seenLabels.size === 0 ? "A" : "B");
+      }
+      const normGrp = seenLabels.get(rawGrp);
+      const row = new Array(k);
+      for (let j = 0; j < k; j++) {
+        const v = Number(parts[j + 1]);
+        if (v !== 0 && v !== 1) {
+          throw new Error(`Row ${r + 1}, ${itemNames[j]} must be binary (0 or 1); got "${parts[j + 1]}".`);
+        }
+        row[j] = v;
+      }
+      groups.push(normGrp);
+      matrix.push(row);
+    }
+
+    if (seenLabels.size < 2) {
+      throw new Error("Dataset must contain two distinct groups (e.g., A and B, or 0 and 1) for DIF analysis.");
+    }
+
+    return { groups, matrix, itemNames };
+  }
+
+  function datasetToCsv() {
+    const out = [["group"].concat(state.itemNames).join(",")];
+    for (let i = 0; i < state.matrix.length; i++) {
+      out.push(state.groups[i] + "," + state.matrix[i].join(","));
+    }
+    return out.join("\n");
+  }
+
+  // =========================================================================
+  // 4. EXACT LINEAR ALGEBRA (JACOBI EIGENVALUE DECOMPOSITION)
+  // =========================================================================
+  function jacobiEigen(symMat) {
+    const n = symMat.length;
+    const A = symMat.map(row => row.slice());
+    const V = Array.from({ length: n }, (_, i) =>
+      Array.from({ length: n }, (_, j) => (i === j ? 1.0 : 0.0))
+    );
+
+    const maxIter = Math.max(100, 10 * n * n);
+    for (let iter = 0; iter < maxIter; iter++) {
+      let p = 0, q = 1;
+      let maxVal = 0.0;
+      for (let i = 0; i < n; i++) {
+        for (let j = i + 1; j < n; j++) {
+          const absVal = Math.abs(A[i][j]);
+          if (absVal > maxVal) {
+            maxVal = absVal;
+            p = i;
+            q = j;
+          }
+        }
+      }
+      if (maxVal < 1e-11) break;
+
+      const app = A[p][p];
+      const aqq = A[q][q];
+      const apq = A[p][q];
+      const tau = (aqq - app) / (2.0 * apq);
+      const t = tau >= 0
+        ? 1.0 / (tau + Math.sqrt(1.0 + tau * tau))
+        : -1.0 / (-tau + Math.sqrt(1.0 + tau * tau));
+      const c = 1.0 / Math.sqrt(1.0 + t * t);
+      const s = t * c;
+
+      A[p][p] = app - t * apq;
+      A[q][q] = aqq + t * apq;
+      A[p][q] = 0.0;
+      A[q][p] = 0.0;
+
+      for (let i = 0; i < n; i++) {
+        if (i !== p && i !== q) {
+          const aip = A[i][p];
+          const aiq = A[i][q];
+          A[i][p] = c * aip - s * aiq;
+          A[p][i] = A[i][p];
+          A[i][q] = s * aip + c * aiq;
+          A[q][i] = A[i][q];
+        }
+      }
+
+      for (let i = 0; i < n; i++) {
+        const vip = V[i][p];
+        const viq = V[i][q];
+        V[i][p] = c * vip - s * viq;
+        V[i][q] = s * vip + c * viq;
+      }
+    }
+
+    const pairs = [];
+    for (let i = 0; i < n; i++) {
+      pairs.push({
+        value: A[i][i],
+        vector: V.map(row => row[i])
+      });
+    }
+    pairs.sort((a, b) => b.value - a.value);
+
+    // Orient eigenvectors so sum of loadings is positive
+    for (const pair of pairs) {
+      const s = pair.vector.reduce((acc, v) => acc + v, 0);
+      if (s < 0) pair.vector = pair.vector.map(v => -v);
+    }
+
+    return {
+      values: pairs.map(p => p.value),
+      vectors: pairs.map(p => p.vector)
+    };
+  }
+
+  // =========================================================================
+  // 5. STATISTICAL & PSYCHOMETRIC ENGINE
+  // =========================================================================
+  function mean(arr) {
+    if (!arr.length) return 0;
+    let s = 0;
+    for (let i = 0; i < arr.length; i++) s += arr[i];
+    return s / arr.length;
+  }
+
+  function sampleVar(arr, m) {
+    if (arr.length < 2) return 0;
+    const mu = m !== undefined ? m : mean(arr);
+    let s = 0;
+    for (let i = 0; i < arr.length; i++) {
+      const d = arr[i] - mu;
+      s += d * d;
+    }
+    return s / (arr.length - 1);
+  }
+
+  function computeMatrices(mat) {
+    const N = mat.length;
+    const k = mat[0].length;
+    const means = new Array(k).fill(0);
+    for (let i = 0; i < N; i++) {
+      for (let j = 0; j < k; j++) means[j] += mat[i][j];
+    }
+    for (let j = 0; j < k; j++) means[j] /= N;
+
+    const cov = Array.from({ length: k }, () => new Array(k).fill(0));
+    const corr = Array.from({ length: k }, () => new Array(k).fill(0));
+    const sds = new Array(k).fill(0);
+
+    for (let i = 0; i < k; i++) {
+      for (let j = i; j < k; j++) {
+        let s = 0;
+        for (let r = 0; r < N; r++) {
+          s += (mat[r][i] - means[i]) * (mat[r][j] - means[j]);
+        }
+        const c = N > 1 ? s / (N - 1) : 0;
+        cov[i][j] = c;
+        cov[j][i] = c;
+      }
+      sds[i] = Math.sqrt(Math.max(0, cov[i][i]));
+    }
+
+    for (let i = 0; i < k; i++) {
+      for (let j = 0; j < k; j++) {
+        if (i === j) corr[i][j] = 1.0;
+        else if (sds[i] > 1e-12 && sds[j] > 1e-12) {
+          corr[i][j] = clamp(cov[i][j] / (sds[i] * sds[j]), -1, 1);
+        } else {
+          corr[i][j] = 0;
+        }
+      }
+    }
+    return { means, sds, cov, corr };
+  }
+
+  function cronbachAlpha(mat) {
+    const N = mat.length;
+    const k = mat[0].length;
+    if (N < 2 || k < 2) return 0;
+    const totals = mat.map(row => row.reduce((a, b) => a + b, 0));
+    const totalVar = sampleVar(totals);
+    if (totalVar <= 1e-12) return 0;
+    let sumItemVar = 0;
+    for (let j = 0; j < k; j++) {
+      const col = mat.map(row => row[j]);
+      sumItemVar += sampleVar(col);
+    }
+    return (k / (k - 1)) * (1 - sumItemVar / totalVar);
+  }
+
+  function hornsParallelAnalysis(N, k, iterations, seed) {
+    const rng = mulberry32((seed ^ 0x9E3779B9) >>> 0);
+    const randn = makeGaussian(rng);
+    const eigMatrix = Array.from({ length: k }, () => []);
+
+    for (let it = 0; it < iterations; it++) {
+      const sim = Array.from({ length: N }, () => {
+        const row = new Array(k);
+        for (let j = 0; j < k; j++) row[j] = randn();
+        return row;
+      });
+      const { corr } = computeMatrices(sim);
+      const { values } = jacobiEigen(corr);
+      for (let j = 0; j < k; j++) eigMatrix[j].push(values[j]);
+    }
+
+    const p95 = [];
+    for (let j = 0; j < k; j++) {
+      const sorted = eigMatrix[j].sort((a, b) => a - b);
+      const idx = Math.min(sorted.length - 1, Math.floor(0.95 * sorted.length));
+      p95.push(sorted[idx]);
+    }
+    return p95;
+  }
+
+  // Regularized 2PL IRT estimation via EM / quadrature (stable, bounded, zero NaN)
+  function estimate2PL(mat) {
+    const N = mat.length;
+    const k = mat[0].length;
+    const Q = 21;
+    const nodes = [];
+    const priorW = [];
+    let wSum = 0;
+    for (let q = 0; q < Q; q++) {
+      const theta = -4.0 + (8.0 * q) / (Q - 1);
+      const w = Math.exp(-0.5 * theta * theta);
+      nodes.push(theta);
+      priorW.push(w);
+      wSum += w;
+    }
+    for (let q = 0; q < Q; q++) priorW[q] /= wSum;
+
+    // Initialize parameters from classical p-values & rough discrimination
+    const { means } = computeMatrices(mat);
+    const a = new Array(k).fill(1.0);
+    const b = new Array(k).fill(0.0);
+    for (let j = 0; j < k; j++) {
+      const p = clamp(means[j], 0.03, 0.97);
+      b[j] = clamp(-Math.log(p / (1 - p)), -3.0, 3.0);
+      a[j] = 1.0;
+    }
+
+    const emIters = 18;
+    const rjk = Array.from({ length: k }, () => new Array(Q).fill(0));
+    const nk = new Array(Q).fill(0);
+
+    for (let it = 0; it < emIters; it++) {
+      // E-step
+      for (let q = 0; q < Q; q++) nk[q] = 0;
+      for (let j = 0; j < k; j++) {
+        for (let q = 0; q < Q; q++) rjk[j][q] = 0;
+      }
+
+      for (let i = 0; i < N; i++) {
+        const post = new Array(Q);
+        let denom = 0;
+        for (let q = 0; q < Q; q++) {
+          let logL = Math.log(priorW[q]);
+          const th = nodes[q];
+          for (let j = 0; j < k; j++) {
+            const p = sigmoid(a[j] * (th - b[j]));
+            logL += mat[i][j] === 1 ? Math.log(p) : Math.log(1 - p);
+          }
+          post[q] = logL;
+        }
+        const maxLog = Math.max.apply(null, post);
+        for (let q = 0; q < Q; q++) {
+          post[q] = Math.exp(post[q] - maxLog);
+          denom += post[q];
+        }
+        for (let q = 0; q < Q; q++) {
+          const w = post[q] / (denom || 1);
+          nk[q] += w;
+          for (let j = 0; j < k; j++) {
+            if (mat[i][j] === 1) rjk[j][q] += w;
+          }
+        }
+      }
+
+      // M-step: regularized Newton-Raphson per item on (a, d) where d = -a*b
+      for (let j = 0; j < k; j++) {
+        let aj = a[j];
+        let dj = -a[j] * b[j];
+        for (let nr = 0; nr < 6; nr++) {
+          let gA = -0.35 * (aj - 1.0); // mild log-normal-like pull toward 1.0
+          let gD = -0.05 * dj;
+          let hAA = -0.35;
+          let hDD = -0.05;
+          let hAD = 0.0;
+
+          for (let q = 0; q < Q; q++) {
+            const th = nodes[q];
+            const nq = nk[q];
+            if (nq < 1e-10) continue;
+            const p = sigmoid(aj * th + dj);
+            const diff = rjk[j][q] - nq * p;
+            const w = nq * p * (1 - p);
+            gA += diff * th;
+            gD += diff;
+            hAA -= w * th * th;
+            hDD -= w;
+            hAD -= w * th;
+          }
+
+          const det = hAA * hDD - hAD * hAD;
+          if (Math.abs(det) < 1e-10) break;
+          const stepA = -(hDD * gA - hAD * gD) / det;
+          const stepD = -(-hAD * gA + hAA * gD) / det;
+
+          aj = clamp(aj + clamp(stepA, -0.5, 0.5), 0.25, 3.5);
+          dj = clamp(dj + clamp(stepD, -0.5, 0.5), -10.0, 10.0);
+        }
+        a[j] = aj;
+        b[j] = clamp(-dj / aj, -3.5, 3.5);
+      }
+    }
+
+    return { a, b };
+  }
+
+  function mantelHaenszelDif(groups, mat, irtA, irtB, itemNames) {
+    const N = mat.length;
+    const k = mat[0].length;
+    const totals = mat.map(row => row.reduce((acc, v) => acc + v, 0));
+
+    const results = [];
+    for (let j = 0; j < k; j++) {
+      // Group strata by total score
+      const strata = new Map();
+      for (let i = 0; i < N; i++) {
+        const s = totals[i];
+        if (!strata.has(s)) strata.set(s, { nA1: 0, nA0: 0, nB1: 0, nB0: 0 });
+        const cell = strata.get(s);
+        const y = mat[i][j];
+        if (groups[i] === "A") {
+          if (y === 1) cell.nA1++; else cell.nA0++;
+        } else {
+          if (y === 1) cell.nB1++; else cell.nB0++;
+        }
+      }
+
+      let sumNumOR = 0, sumDenOR = 0;
+      let sumObs = 0, sumExp = 0, sumVar = 0;
+
+      strata.forEach(c => {
+        const nA = c.nA1 + c.nA0;
+        const nB = c.nB1 + c.nB0;
+        const m1 = c.nA1 + c.nB1;
+        const m0 = c.nA0 + c.nB0;
+        const nt = nA + nB;
+        if (nt <= 1 || nA === 0 || nB === 0) return;
+
+        sumNumOR += (c.nA1 * c.nB0) / nt;
+        sumDenOR += (c.nB1 * c.nA0) / nt;
+
+        sumObs += c.nA1;
+        sumExp += (nA * m1) / nt;
+        sumVar += (nA * nB * m1 * m0) / (nt * nt * (nt - 1));
+      });
+
+      const alphaMH = sumDenOR > 1e-10 ? (sumNumOR + 0.5) / (sumDenOR + 0.5) : 1.0;
+      const deltaMH = -2.35 * Math.log(Math.max(1e-6, alphaMH));
+      const chi2 = sumVar > 1e-10
+        ? Math.pow(Math.max(0, Math.abs(sumObs - sumExp) - 0.5), 2) / sumVar
+        : 0;
+      const pVal = chiSquare1PValue(chi2);
+
+      const absD = Math.abs(deltaMH);
+      let etsClass = "A";
+      if (absD >= 1.5 && pVal < 0.05) etsClass = "C";
+      else if (absD >= 1.0 && pVal < 0.05) etsClass = "B";
+
+      // Unsigned area between Group A & Group B ICCs across [-4, 4]
+      let area = 0;
+      const steps = 160;
+      const dt = 8.0 / steps;
+      for (let s = 0; s <= steps; s++) {
+        const th = -4.0 + s * dt;
+        const pA = sigmoid(irtA.a[j] * (th - irtA.b[j]));
+        const pB = sigmoid(irtB.a[j] * (th - irtB.b[j]));
+        const w = (s === 0 || s === steps) ? 0.5 : 1.0;
+        area += w * Math.abs(pA - pB) * dt;
+      }
+
+      results.push({
+        index: j,
+        name: itemNames[j],
+        alphaMH,
+        deltaMH,
+        chi2,
+        pVal,
+        etsClass,
+        aA: irtA.a[j],
+        bA: irtA.b[j],
+        aB: irtB.a[j],
+        bB: irtB.b[j],
+        area
+      });
+    }
+    return results;
+  }
+
+  function runFullAudit() {
+    const N = state.matrix.length;
+    const k = state.itemNames.length;
+    const matA = [];
+    const matB = [];
+    const totals = [];
+    const totalsA = [];
+    const totalsB = [];
+
+    for (let i = 0; i < N; i++) {
+      const t = state.matrix[i].reduce((a, b) => a + b, 0);
+      totals.push(t);
+      if (state.groups[i] === "A") {
+        matA.push(state.matrix[i]);
+        totalsA.push(t);
+      } else {
+        matB.push(state.matrix[i]);
+        totalsB.push(t);
+      }
+    }
+
+    const { means, sds, cov, corr } = computeMatrices(state.matrix);
+    const alphaPooled = cronbachAlpha(state.matrix);
+    const alphaA = cronbachAlpha(matA);
+    const alphaB = cronbachAlpha(matB);
+
+    const meanTotal = mean(totals);
+    const sdTotal = Math.sqrt(sampleVar(totals, meanTotal));
+    const sem = sdTotal * Math.sqrt(Math.max(0, 1 - alphaPooled));
+
+    const meanA = mean(totalsA);
+    const sdA = Math.sqrt(sampleVar(totalsA, meanA));
+    const meanB = mean(totalsB);
+    const sdB = Math.sqrt(sampleVar(totalsB, meanB));
+
+    // Item analysis
+    const items = [];
+    for (let j = 0; j < k; j++) {
+      const col = state.matrix.map(r => r[j]);
+      const restTotals = totals.map((t, i) => t - col[i]);
+      const mCol = means[j];
+      const sdCol = sds[j];
+      const mRest = mean(restTotals);
+      const sdRest = Math.sqrt(sampleVar(restTotals, mRest));
+      let rit = 0;
+      if (sdCol > 1e-12 && sdRest > 1e-12) {
+        let s = 0;
+        for (let i = 0; i < N; i++) s += (col[i] - mCol) * (restTotals[i] - mRest);
+        rit = (s / (N - 1)) / (sdCol * sdRest);
+      }
+      const dropped = state.matrix.map(row => row.filter((_, idx) => idx !== j));
+      const alphaDrop = cronbachAlpha(dropped);
+      items.push({
+        index: j,
+        name: state.itemNames[j],
+        pVal: mCol,
+        sd: sdCol,
+        rit,
+        alphaDrop
+      });
+    }
+
+    // Factor Structure via exact Jacobi eigenvalue decomposition
+    const eig = jacobiEigen(corr);
+    const totalVar = eig.values.reduce((a, b) => a + Math.max(0, b), 0) || k;
+    const loadings1 = eig.vectors[0].map(v => v * Math.sqrt(Math.max(0, eig.values[0])));
+    const loadings2 = k > 1
+      ? eig.vectors[1].map(v => v * Math.sqrt(Math.max(0, eig.values[1])))
+      : new Array(k).fill(0);
+
+    // McDonald's omega total from 1-factor loadings
+    const sumL = loadings1.reduce((a, b) => a + Math.abs(b), 0);
+    const sumU = loadings1.reduce((a, b) => a + Math.max(0.01, 1 - b * b), 0);
+    const omegaT = (sumL * sumL) / (sumL * sumL + sumU);
+
+    const pa95 = hornsParallelAnalysis(N, k, state.paIters, state.seed);
+    let suggestedFactors = 0;
+    for (let j = 0; j < k; j++) {
+      if (eig.values[j] > pa95[j]) suggestedFactors++;
+    }
+
+    // 2PL IRT Estimation
+    const irtPooled = estimate2PL(state.matrix);
+    const irtA = estimate2PL(matA);
+    const irtB = estimate2PL(matB);
+
+    // Mantel-Haenszel DIF
+    const dif = mantelHaenszelDif(state.groups, state.matrix, irtA, irtB, state.itemNames);
+
+    // Ensure selected items are valid
+    if (state.selectedIccItems.size === 0) {
+      for (let j = 0; j < Math.min(5, k); j++) state.selectedIccItems.add(j);
+    }
+    if (state.selectedDifItem >= k) state.selectedDifItem = 0;
+
+    state.results = {
+      N, nA: matA.length, nB: matB.length, k,
+      totals, totalsA, totalsB,
+      meanTotal, sdTotal, minTotal: Math.min.apply(null, totals), maxTotal: Math.max.apply(null, totals),
+      meanA, sdA, minA: Math.min.apply(null, totalsA), maxA: Math.max.apply(null, totalsA),
+      meanB, sdB, minB: Math.min.apply(null, totalsB), maxB: Math.max.apply(null, totalsB),
+      means, sds, cov, corr,
+      alphaPooled, alphaA, alphaB, omegaT, sem,
+      items,
+      eigValues: eig.values,
+      eigTotalVar: totalVar,
+      loadings1, loadings2,
+      pa95, suggestedFactors,
+      irtPooled, irtA, irtB,
+      dif
+    };
+
+    const nonFiniteCount = countNonFinite(state.results, new WeakSet());
+    state.selfCheck = {
+      ok: nonFiniteCount === 0,
+      nonFiniteCount,
+      summary: nonFiniteCount === 0
+        ? "Self-Check OK: 0 NaN/Infinity values"
+        : `Self-Check Warning: ${nonFiniteCount} non-finite values`
+    };
+  }
+
+  // =========================================================================
+  // 7. PLOT RENDERERS
+  // =========================================================================
+  function setupCanvas(id) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return null;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx, w, h };
+  }
+
+  function drawHeatmap() {
+    const r = state.results;
+    if (!r) return;
+    const sc = setupCanvas("canvas-heatmap");
+    if (!sc) return;
+    const { ctx, w, h } = sc;
+
+    const mat = state.matrixMode === "corr" ? r.corr : r.cov;
+    const k = r.k;
+    let maxAbs = 1;
+    if (state.matrixMode === "cov") {
+      maxAbs = 0;
+      for (let i = 0; i < k; i++) {
+        for (let j = 0; j < k; j++) {
+          if (Math.abs(mat[i][j]) > maxAbs) maxAbs = Math.abs(mat[i][j]);
+        }
+      }
+      if (maxAbs < 1e-6) maxAbs = 1;
+    }
+
+    const pad = { l: 58, t: 28, r: 16, b: 16 };
+    const cw = (w - pad.l - pad.r) / k;
+    const ch = (h - pad.t - pad.b) / k;
+
+    state.plotMeta.heatmap = { pad, cw, ch, k, mat, mode: state.matrixMode };
+
+    ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
+    for (let i = 0; i < k; i++) {
+      // Y labels
+      ctx.fillStyle = "#495057";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+      ctx.fillText(state.itemNames[i], pad.l - 6, pad.t + (i + 0.5) * ch);
+      // X labels
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText("I" + (i + 1), pad.l + (i + 0.5) * cw, pad.t - 6);
+
+      for (let j = 0; j < k; j++) {
+        const val = mat[i][j];
+        const norm = state.matrixMode === "corr" ? val : val / maxAbs;
+        const alpha = Math.min(0.65, Math.abs(norm) * 0.6);
+        ctx.fillStyle = norm >= 0
+          ? `rgba(30,58,95,${alpha.toFixed(3)})`
+          : `rgba(166,58,58,${alpha.toFixed(3)})`;
+        const x = pad.l + j * cw;
+        const y = pad.t + i * ch;
+        ctx.fillRect(x, y, cw, ch);
+        ctx.strokeStyle = "#dee2e6";
+        ctx.lineWidth = 0.75;
+        ctx.strokeRect(x, y, cw, ch);
+
+        if (cw >= 32 && ch >= 18) {
+          ctx.fillStyle = Math.abs(norm) > 0.62 ? "#ffffff" : "#212529";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(val.toFixed(2), x + cw / 2, y + ch / 2);
+        }
+      }
+    }
+  }
+
+  function drawIccPlot() {
+    const r = state.results;
+    if (!r) return;
+    const sc = setupCanvas("canvas-icc");
+    if (!sc) return;
+    const { ctx, w, h } = sc;
+    const pad = { l: 48, t: 18, r: 20, b: 38 };
+    const map = drawAxes(ctx, pad, w, h, -4, 4, 0, 1, "Latent Trait (θ)", "P(X = 1 | θ)");
+    state.plotMeta.icc = { map, pad, w, h };
+
+    const steps = 160;
+    state.selectedIccItems.forEach(idx => {
+      if (idx >= r.k) return;
+      const a = r.irtPooled.a[idx];
+      const b = r.irtPooled.b[idx];
+      ctx.strokeStyle = PALETTE[idx % PALETTE.length];
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let s = 0; s <= steps; s++) {
+        const th = -4 + (8 * s) / steps;
+        const p = sigmoid(a * (th - b));
+        const px = map.x(th);
+        const py = map.y(p);
+        if (s === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    });
+  }
+
+  function drawTifPlot() {
+    const r = state.results;
+    if (!r) return;
+    const sc = setupCanvas("canvas-tif");
+    if (!sc) return;
+    const { ctx, w, h } = sc;
+    const steps = 160;
+    const thetas = [];
+    const info = [];
+    const se = [];
+    let maxY = 1;
+
+    for (let s = 0; s <= steps; s++) {
+      const th = -4 + (8 * s) / steps;
+      let sumI = 0;
+      for (let j = 0; j < r.k; j++) {
+        const a = r.irtPooled.a[j];
+        const b = r.irtPooled.b[j];
+        const p = sigmoid(a * (th - b));
+        sumI += a * a * p * (1 - p);
+      }
+      const sErr = sumI > 1e-6 ? 1 / Math.sqrt(sumI) : 3.5;
+      thetas.push(th);
+      info.push(sumI);
+      se.push(Math.min(3.5, sErr));
+      if (sumI > maxY) maxY = sumI;
+      if (sErr > maxY && sErr < 3.5) maxY = sErr;
+    }
+
+    maxY = Math.ceil(maxY * 1.15);
+    const pad = { l: 48, t: 18, r: 20, b: 38 };
+    const map = drawAxes(ctx, pad, w, h, -4, 4, 0, maxY, "Latent Trait (θ)", "I(θ) / SE(θ)");
+    state.plotMeta.tif = { map, pad, w, h, maxY };
+
+    // Area under TIF
+    ctx.fillStyle = "rgba(30,58,95,0.08)";
+    ctx.beginPath();
+    ctx.moveTo(map.x(thetas[0]), map.y(0));
+    for (let i = 0; i < thetas.length; i++) ctx.lineTo(map.x(thetas[i]), map.y(info[i]));
+    ctx.lineTo(map.x(thetas[thetas.length - 1]), map.y(0));
+    ctx.closePath();
+    ctx.fill();
+
+    // TIF Line
+    ctx.strokeStyle = "#1e3a5f";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < thetas.length; i++) {
+      const px = map.x(thetas[i]), py = map.y(info[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Conditional SE Line
+    ctx.strokeStyle = "#6c757d";
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let i = 0; i < thetas.length; i++) {
+      const px = map.x(thetas[i]), py = map.y(se[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  function drawScreePlot() {
+    const r = state.results;
+    if (!r) return;
+    const sc = setupCanvas("canvas-scree");
+    if (!sc) return;
+    const { ctx, w, h } = sc;
+    const maxY = Math.ceil(Math.max(1.5, r.eigValues[0], r.pa95[0]) * 1.15);
+    const pad = { l: 48, t: 18, r: 20, b: 38 };
+    const map = drawAxes(ctx, pad, w, h, 1, r.k, 0, maxY, "Component / Factor Number", "Eigenvalue (λ)");
+    state.plotMeta.scree = { map, pad, w, h };
+
+    // Kaiser line λ = 1
+    ctx.strokeStyle = "#a63a3a";
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(map.x(1), map.y(1));
+    ctx.lineTo(map.x(r.k), map.y(1));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Horn's PA 95th percentile
+    ctx.strokeStyle = "#6c757d";
+    ctx.setLineDash([5, 4]);
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    for (let i = 0; i < r.k; i++) {
+      const px = map.x(i + 1), py = map.y(r.pa95[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Observed eigenvalues
+    ctx.strokeStyle = "#1e3a5f";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i < r.k; i++) {
+      const px = map.x(i + 1), py = map.y(r.eigValues[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    for (let i = 0; i < r.k; i++) {
+      ctx.fillStyle = r.eigValues[i] > r.pa95[i] ? "#1e3a5f" : "#6c757d";
+      ctx.beginPath();
+      ctx.arc(map.x(i + 1), map.y(r.eigValues[i]), 4, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawDifIccPlot() {
+    const r = state.results;
+    if (!r) return;
+    const sc = setupCanvas("canvas-dif-icc");
+    if (!sc) return;
+    const { ctx, w, h } = sc;
+    const idx = clamp(state.selectedDifItem, 0, r.k - 1);
+    const d = r.dif[idx];
+
+    const pad = { l: 48, t: 18, r: 20, b: 38 };
+    const map = drawAxes(ctx, pad, w, h, -4, 4, 0, 1, "Latent Trait (θ)", "P(X = 1 | θ)");
+    state.plotMeta.dif = { map, pad, w, h, d };
+
+    const steps = 160;
+    const ts = [];
+    const ptsA = [];
+    const ptsB = [];
+    for (let s = 0; s <= steps; s++) {
+      const th = -4 + (8 * s) / steps;
+      ts.push(th);
+      ptsA.push(sigmoid(d.aA * (th - d.bA)));
+      ptsB.push(sigmoid(d.aB * (th - d.bB)));
+    }
+
+    // Shaded area between curves
+    ctx.fillStyle = "rgba(166,58,58,0.13)";
+    ctx.beginPath();
+    for (let i = 0; i < ts.length; i++) {
+      const px = map.x(ts[i]), py = map.y(ptsA[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    for (let i = ts.length - 1; i >= 0; i--) {
+      ctx.lineTo(map.x(ts[i]), map.y(ptsB[i]));
+    }
+    ctx.closePath();
+    ctx.fill();
+
+    // Group A
+    ctx.strokeStyle = "#1e3a5f";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i < ts.length; i++) {
+      const px = map.x(ts[i]), py = map.y(ptsA[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+
+    // Group B
+    ctx.strokeStyle = "#a63a3a";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    for (let i = 0; i < ts.length; i++) {
+      const px = map.x(ts[i]), py = map.y(ptsB[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  function redrawActiveTabPlots() {
+    if (state.activeTab === "tab-ctt") drawHeatmap();
+    else if (state.activeTab === "tab-irt") { drawIccPlot(); drawTifPlot(); }
+    else if (state.activeTab === "tab-fa") drawScreePlot();
+    else if (state.activeTab === "tab-dif") drawDifIccPlot();
+  }
+
+  // =========================================================================
+  // 8. DOM RENDERERS
+  // =========================================================================
+  function renderAll() {
+    const r = state.results;
+    if (!r) return;
+
+    const badgeEl = document.getElementById("self-check-badge");
+    if (badgeEl) {
+      badgeEl.textContent = state.selfCheck.summary;
+      badgeEl.classList.toggle("warn", !state.selfCheck.ok);
+    }
+
+    document.getElementById("header-meta").textContent =
+      `N = ${r.N} (A:${r.nA}, B:${r.nB}) | k = ${r.k} | Seed: ${state.seed}`;
+
+    // Tab 1: Data KPIs & Preview
+    document.getElementById("data-kpis").innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Total Sample (N)</div><div class="kpi-value">${r.N}</div><div class="kpi-sub">Group A: ${r.nA} | Group B: ${r.nB}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Dichotomous Items (k)</div><div class="kpi-value">${r.k}</div><div class="kpi-sub">Coding: Binary (0 / 1)</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pooled Score Mean</div><div class="kpi-value">${r.meanTotal.toFixed(2)}</div><div class="kpi-sub">SD: ${r.sdTotal.toFixed(2)} | Range: [${r.minTotal}, ${r.maxTotal}]</div></div>
+      <div class="kpi-card"><div class="kpi-label">DIF Flags (ETS B / C)</div><div class="kpi-value">${r.dif.filter(d => d.etsClass !== "A").length}</div><div class="kpi-sub">Class C: ${r.dif.filter(d => d.etsClass === "C").length} | Class B: ${r.dif.filter(d => d.etsClass === "B").length}</div></div>
+    `;
+
+    let pHead = "<thead><tr><th>#</th><th>Group</th>";
+    state.itemNames.forEach(n => { pHead += `<th class="num">${n}</th>`; });
+    pHead += `<th class="num">Total</th></tr></thead>`;
+    let pBody = "<tbody>";
+    const lim = Math.min(25, r.N);
+    for (let i = 0; i < lim; i++) {
+      pBody += `<tr><td>${i + 1}</td><td>${state.groups[i]}</td>`;
+      for (let j = 0; j < r.k; j++) pBody += `<td class="num">${state.matrix[i][j]}</td>`;
+      pBody += `<td class="num"><strong>${r.totals[i]}</strong></td></tr>`;
+    }
+    pBody += "</tbody>";
+    document.getElementById("table-preview").innerHTML = pHead + pBody;
+
+    // Tab 2: CTT
+    document.getElementById("ctt-kpis").innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Cronbach’s α (Pooled)</div><div class="kpi-value">${r.alphaPooled.toFixed(3)}</div><div class="kpi-sub">A: ${r.alphaA.toFixed(3)} | B: ${r.alphaB.toFixed(3)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">McDonald’s ωₜ</div><div class="kpi-value">${r.omegaT.toFixed(3)}</div><div class="kpi-sub">1-factor Jacobi loadings</div></div>
+      <div class="kpi-card"><div class="kpi-label">Standard Error (SEM)</div><div class="kpi-value">${r.sem.toFixed(3)}</div><div class="kpi-sub">SD × √(1 − α)</div></div>
+      <div class="kpi-card"><div class="kpi-label">Mean Item Difficulty (p)</div><div class="kpi-value">${mean(r.means).toFixed(3)}</div><div class="kpi-sub">Range: [${Math.min(...r.means).toFixed(2)}, ${Math.max(...r.means).toFixed(2)}]</div></div>
+    `;
+
+    document.getElementById("table-ctt-summary").innerHTML = `
+      <thead><tr><th>Sample</th><th class="num">N</th><th class="num">Mean</th><th class="num">SD</th><th class="num">Min</th><th class="num">Max</th><th class="num">α</th></tr></thead>
+      <tbody>
+        <tr><td>Pooled</td><td class="num">${r.N}</td><td class="num">${r.meanTotal.toFixed(2)}</td><td class="num">${r.sdTotal.toFixed(2)}</td><td class="num">${r.minTotal}</td><td class="num">${r.maxTotal}</td><td class="num">${r.alphaPooled.toFixed(3)}</td></tr>
+        <tr><td>Group A (Ref)</td><td class="num">${r.nA}</td><td class="num">${r.meanA.toFixed(2)}</td><td class="num">${r.sdA.toFixed(2)}</td><td class="num">${r.minA}</td><td class="num">${r.maxA}</td><td class="num">${r.alphaA.toFixed(3)}</td></tr>
+        <tr><td>Group B (Focal)</td><td class="num">${r.nB}</td><td class="num">${r.meanB.toFixed(2)}</td><td class="num">${r.sdB.toFixed(2)}</td><td class="num">${r.minB}</td><td class="num">${r.maxB}</td><td class="num">${r.alphaB.toFixed(3)}</td></tr>
+      </tbody>
+    `;
+
+    let cttRows = "<thead><tr><th>Item</th><th class=\"num\">Difficulty (p)</th><th class=\"num\">SD</th><th class=\"num\">Corr. r_it</th><th class=\"num\">α if Deleted</th></tr></thead><tbody>";
+    r.items.forEach(it => {
+      cttRows += `<tr><td>${it.name}</td><td class="num">${it.pVal.toFixed(3)}</td><td class="num">${it.sd.toFixed(3)}</td><td class="num">${it.rit.toFixed(3)}</td><td class="num">${it.alphaDrop.toFixed(3)}</td></tr>`;
+    });
+    cttRows += "</tbody>";
+    document.getElementById("table-ctt-items").innerHTML = cttRows;
+
+    // Tab 3: IRT Checklist & Table
+    let chkHtml = "";
+    state.itemNames.forEach((n, j) => {
+      const checked = state.selectedIccItems.has(j) ? "checked" : "";
+      const color = PALETTE[j % PALETTE.length];
+      chkHtml += `<label class="item-check"><input type="checkbox" data-icc-idx="${j}" ${checked} /><span style="display:inline-block;width:8px;height:8px;background:${color};border-radius:1px;"></span>${n}</label>`;
+    });
+    document.getElementById("icc-checklist").innerHTML = chkHtml;
+    document.querySelectorAll("#icc-checklist input").forEach(inp => {
+      inp.addEventListener("change", e => {
+        const idx = Number(e.target.dataset.iccIdx);
+        if (e.target.checked) state.selectedIccItems.add(idx);
+        else state.selectedIccItems.delete(idx);
+        drawIccPlot();
+      });
+    });
+
+    let irtRows = "<thead><tr><th>Item</th><th class=\"num\">a (Disc.)</th><th class=\"num\">b (Diff.)</th><th class=\"num\">Max Info</th></tr></thead><tbody>";
+    for (let j = 0; j < r.k; j++) {
+      const a = r.irtPooled.a[j];
+      const b = r.irtPooled.b[j];
+      const maxI = 0.25 * a * a;
+      irtRows += `<tr><td>${state.itemNames[j]}</td><td class="num">${a.toFixed(3)}</td><td class="num">${b.toFixed(3)}</td><td class="num">${maxI.toFixed(3)}</td></tr>`;
+    }
+    irtRows += "</tbody>";
+    document.getElementById("table-irt-params").innerHTML = irtRows;
+
+    // Tab 4: Factor Analysis
+    const prop1 = (r.eigValues[0] / r.eigTotalVar) * 100;
+    const prop2 = r.k > 1 ? ((r.eigValues[0] + r.eigValues[1]) / r.eigTotalVar) * 100 : prop1;
+    document.getElementById("fa-kpis").innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Leading Eigenvalue (λ₁)</div><div class="kpi-value">${r.eigValues[0].toFixed(3)}</div><div class="kpi-sub">${prop1.toFixed(1)}% of total variance</div></div>
+      <div class="kpi-card"><div class="kpi-label">Cumulative Var (λ₁+λ₂)</div><div class="kpi-value">${prop2.toFixed(1)}%</div><div class="kpi-sub">λ₂ = ${(r.eigValues[1] || 0).toFixed(3)}</div></div>
+      <div class="kpi-card"><div class="kpi-label">Horn’s PA Retained Factors</div><div class="kpi-value">${r.suggestedFactors}</div><div class="kpi-sub">λ_obs &gt; 95th pct (${state.paIters} iters)</div></div>
+      <div class="kpi-card"><div class="kpi-label">λ₁ / λ₂ Ratio</div><div class="kpi-value">${(r.eigValues[0] / Math.max(0.01, r.eigValues[1] || 1)).toFixed(2)}</div><div class="kpi-sub">Unidimensionality heuristic (&gt;3)</div></div>
+    `;
+
+    let eigRows = "<thead><tr><th>Comp.</th><th class=\"num\">Eigenvalue (λ)</th><th class=\"num\">PA 95th Pct</th><th class=\"num\">% Var</th><th class=\"num\">Cum. %</th></tr></thead><tbody>";
+    let cum = 0;
+    for (let j = 0; j < r.k; j++) {
+      const pct = (Math.max(0, r.eigValues[j]) / r.eigTotalVar) * 100;
+      cum += pct;
+      const retain = r.eigValues[j] > r.pa95[j] ? " *" : "";
+      eigRows += `<tr><td>F${j + 1}${retain}</td><td class="num">${r.eigValues[j].toFixed(3)}</td><td class="num">${r.pa95[j].toFixed(3)}</td><td class="num">${pct.toFixed(1)}%</td><td class="num">${cum.toFixed(1)}%</td></tr>`;
+    }
+    eigRows += "</tbody>";
+    document.getElementById("table-fa-eigs").innerHTML = eigRows;
+
+    let faRows = "<thead><tr><th>Item</th><th class=\"num\">Loading F1</th><th class=\"num\">Loading F2</th><th class=\"num\">h² (1-Factor)</th><th class=\"num\">u² (Uniq.)</th></tr></thead><tbody>";
+    for (let j = 0; j < r.k; j++) {
+      const l1 = r.loadings1[j];
+      const l2 = r.loadings2[j];
+      const h2 = Math.min(1, l1 * l1);
+      const u2 = Math.max(0, 1 - h2);
+      faRows += `<tr><td>${state.itemNames[j]}</td><td class="num">${l1.toFixed(3)}</td><td class="num">${l2.toFixed(3)}</td><td class="num">${h2.toFixed(3)}</td><td class="num">${u2.toFixed(3)}</td></tr>`;
+    }
+    faRows += "</tbody>";
+    document.getElementById("table-fa-loadings").innerHTML = faRows;
+
+    // Tab 5: DIF
+    const cCount = r.dif.filter(d => d.etsClass === "C").length;
+    const bCount = r.dif.filter(d => d.etsClass === "B").length;
+    const aCount = r.dif.filter(d => d.etsClass === "A").length;
+    const maxDif = r.dif.reduce((best, cur) => Math.abs(cur.deltaMH) > Math.abs(best.deltaMH) ? cur : best, r.dif[0]);
+    document.getElementById("dif-kpis").innerHTML = `
+      <div class="kpi-card"><div class="kpi-label">Class C (Large DIF)</div><div class="kpi-value" style="color:var(--accent-crimson);">${cCount}</div><div class="kpi-sub">|Δ_MH| ≥ 1.5, p &lt; .05</div></div>
+      <div class="kpi-card"><div class="kpi-label">Class B (Moderate DIF)</div><div class="kpi-value" style="color:var(--accent-amber);">${bCount}</div><div class="kpi-sub">1.0 ≤ |Δ_MH| &lt; 1.5, p &lt; .05</div></div>
+      <div class="kpi-card"><div class="kpi-label">Class A (Negligible)</div><div class="kpi-value">${aCount}</div><div class="kpi-sub">Measurement invariant</div></div>
+      <div class="kpi-card"><div class="kpi-label">Peak |Δ_MH| Item</div><div class="kpi-value">${maxDif.name}</div><div class="kpi-sub">Δ_MH = ${maxDif.deltaMH.toFixed(2)} (p = ${maxDif.pVal.toFixed(4)})</div></div>
+    `;
+
+    let difRows = "<thead><tr><th>Item</th><th class=\"num\">α_MH</th><th class=\"num\">Δ_MH</th><th class=\"num\">χ²_MH</th><th class=\"num\">p-value</th><th>ETS</th><th class=\"num\">a_A</th><th class=\"num\">b_A</th><th class=\"num\">a_B</th><th class=\"num\">b_B</th><th class=\"num\">Area</th></tr></thead><tbody>";
+    r.dif.forEach(d => {
+      const sel = d.index === state.selectedDifItem ? " class=\"selected-row\"" : "";
+      const bCls = d.etsClass === "C" ? "badge-c" : d.etsClass === "B" ? "badge-b" : "badge-a";
+      difRows += `<tr style="cursor:pointer;" data-dif-idx="${d.index}"${sel}>
+        <td>${d.name}</td>
+        <td class="num">${d.alphaMH.toFixed(3)}</td>
+        <td class="num">${d.deltaMH.toFixed(3)}</td>
+        <td class="num">${d.chi2.toFixed(2)}</td>
+        <td class="num">${d.pVal.toFixed(4)}</td>
+        <td><span class="badge ${bCls}">${d.etsClass}</span></td>
+        <td class="num">${d.aA.toFixed(2)}</td>
+        <td class="num">${d.bA.toFixed(2)}</td>
+        <td class="num">${d.aB.toFixed(2)}</td>
+        <td class="num">${d.bB.toFixed(2)}</td>
+        <td class="num">${d.area.toFixed(3)}</td>
+      </tr>`;
+    });
+    difRows += "</tbody>";
+    document.getElementById("table-dif").innerHTML = difRows;
+
+    document.querySelectorAll("#table-dif tbody tr").forEach(tr => {
+      tr.addEventListener("click", () => {
+        state.selectedDifItem = Number(tr.dataset.difIdx);
+        updateDifPlotHeader();
+        document.querySelectorAll("#table-dif tbody tr").forEach(el => el.classList.remove("selected-row"));
+        tr.classList.add("selected-row");
+        drawDifIccPlot();
+      });
+    });
+
+    updateDifPlotHeader();
+
+    // Tab 6: LaTeX Report
+    document.getElementById("latex-output").value = generateLatexReport(r);
+    document.getElementById("bibtex-output").value = generateBibtexEntry();
+    document.getElementById("citation-cff-output").value = generateCitationCff();
+    document.getElementById("mit-license-text").textContent = MIT_LICENSE_TEXT;
+
+    // Draw visible plots on next frame
+    requestAnimationFrame(redrawActiveTabPlots);
+  }
+
+  function generateBibtexEntry() {
+    return [
+      `@software{talib_${ATTRIBUTION.year}_invariance,`,
+      `  author  = {Talib, Umme Amara},`,
+      `  title   = {${ATTRIBUTION.title}},`,
+      `  year    = {${ATTRIBUTION.year}},`,
+      `  version = {${ATTRIBUTION.version}},`,
+      `  license = {${ATTRIBUTION.license}}`,
+      `}`
+    ].join("\n");
+  }
+
+  function generateCitationCff() {
+    return [
+      `cff-version: 1.2.0`,
+      `message: "If you use this software, please cite it as below."`,
+      `title: "${ATTRIBUTION.title}"`,
+      `authors:`,
+      `  - family-names: "Talib"`,
+      `    given-names: "Umme Amara"`,
+      `version: ${ATTRIBUTION.version}`,
+      `date-released: "${ATTRIBUTION.year}-01-01"`,
+      `license: ${ATTRIBUTION.license}`
+    ].join("\n");
+  }
+
+  function updateDifPlotHeader() {
+    const d = state.results.dif[state.selectedDifItem];
+    document.getElementById("dif-plot-title").textContent =
+      `Group A vs. Group B ICC Divergence — ${d.name} (Unsigned Area = ${d.area.toFixed(3)})`;
+    const cls = d.etsClass === "C" ? "badge-c" : d.etsClass === "B" ? "badge-b" : "badge-a";
+    document.getElementById("dif-plot-badge").innerHTML =
+      `<span class="badge ${cls}">ETS Class ${d.etsClass} | Δ_MH = ${d.deltaMH.toFixed(2)}</span>`;
+  }
+
+  function generateLatexReport(r) {
+    const lines = [];
+    lines.push("% Generated by INVARIANCE — Multi-Method Psychometric & Measurement-Invariance Auditor");
+    lines.push(`% Author: ${ATTRIBUTION.author} (${ATTRIBUTION.year}) | License: ${ATTRIBUTION.license}`);
+    lines.push("% Requires: \\usepackage{booktabs}");
+    lines.push("");
+    lines.push("\\begin{table}[htbp]");
+    lines.push("\\centering");
+    lines.push("\\caption{Classical Test Theory (CTT) Reliability and Score Summary}");
+    lines.push("\\begin{tabular}{lrrrrrr}");
+    lines.push("\\toprule");
+    lines.push("Sample & $N$ & Mean & SD & Min & Max & $\\alpha$ \\\\");
+    lines.push("\\midrule");
+    lines.push(`Pooled & ${r.N} & ${r.meanTotal.toFixed(2)} & ${r.sdTotal.toFixed(2)} & ${r.minTotal} & ${r.maxTotal} & ${r.alphaPooled.toFixed(3)} \\\\`);
+    lines.push(`Group A (Ref.) & ${r.nA} & ${r.meanA.toFixed(2)} & ${r.sdA.toFixed(2)} & ${r.minA} & ${r.maxA} & ${r.alphaA.toFixed(3)} \\\\`);
+    lines.push(`Group B (Focal) & ${r.nB} & ${r.meanB.toFixed(2)} & ${r.sdB.toFixed(2)} & ${r.minB} & ${r.maxB} & ${r.alphaB.toFixed(3)} \\\\`);
+    lines.push("\\bottomrule");
+    lines.push(`\\multicolumn{7}{l}{\\footnotesize Note: McDonald's $\\omega_t = ${r.omegaT.toFixed(3)}$; SEM $= ${r.sem.toFixed(3)}$.} \\\\`);
+    lines.push("\\end{tabular}");
+    lines.push("\\end{table}");
+    lines.push("");
+
+    lines.push("\\begin{table}[htbp]");
+    lines.push("\\centering");
+    lines.push("\\caption{Pooled 2PL IRT Parameters and 1-Factor Loadings}");
+    lines.push("\\begin{tabular}{lrrrrr}");
+    lines.push("\\toprule");
+    lines.push("Item & $p$ & $r_{it}$ & $a$ & $b$ & Loading $F_1$ \\\\");
+    lines.push("\\midrule");
+    for (let j = 0; j < r.k; j++) {
+      lines.push(`${r.items[j].name} & ${r.items[j].pVal.toFixed(3)} & ${r.items[j].rit.toFixed(3)} & ${r.irtPooled.a[j].toFixed(3)} & ${r.irtPooled.b[j].toFixed(3)} & ${r.loadings1[j].toFixed(3)} \\\\`);
+    }
+    lines.push("\\bottomrule");
+    lines.push("\\end{tabular}");
+    lines.push("\\end{table}");
+    lines.push("");
+
+    lines.push("\\begin{table}[htbp]");
+    lines.push("\\centering");
+    lines.push("\\caption{Mantel--Haenszel Differential Item Functioning (DIF) Audit}");
+    lines.push("\\begin{tabular}{lrrrrrl}");
+    lines.push("\\toprule");
+    lines.push("Item & $\\alpha_{\\mathrm{MH}}$ & $\\Delta_{\\mathrm{MH}}$ & $\\chi^2_{\\mathrm{MH}}$ & $p$ & Area & ETS \\\\");
+    lines.push("\\midrule");
+    r.dif.forEach(d => {
+      lines.push(`${d.name} & ${d.alphaMH.toFixed(3)} & ${d.deltaMH.toFixed(3)} & ${d.chi2.toFixed(2)} & ${d.pVal.toFixed(4)} & ${d.area.toFixed(3)} & ${d.etsClass} \\\\`);
+    });
+    lines.push("\\bottomrule");
+    lines.push("\\end{tabular}");
+    lines.push("\\end{table}");
+    return lines.join("\n");
+  }
+
+  // =========================================================================
+  // 9. INTERACTIVE TOOLTIPS
+  // =========================================================================
+  function bindTooltips() {
+    // Heatmap tooltip
+    const hmCanvas = document.getElementById("canvas-heatmap");
+    const hmTip = document.getElementById("heatmap-tooltip");
+    hmCanvas.addEventListener("mousemove", e => {
+      const m = state.plotMeta.heatmap;
+      if (!m) return;
+      const rect = hmCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const j = Math.floor((mx - m.pad.l) / m.cw);
+      const i = Math.floor((my - m.pad.t) / m.ch);
+      if (i >= 0 && i < m.k && j >= 0 && j < m.k) {
+        hmTip.style.display = "block";
+        hmTip.style.left = Math.min(rect.width - 140, mx + 12) + "px";
+        hmTip.style.top = Math.max(4, my - 28) + "px";
+        const label = m.mode === "corr" ? "r" : "cov";
+        hmTip.textContent = `${state.itemNames[i]} × ${state.itemNames[j]}: ${label} = ${m.mat[i][j].toFixed(3)}`;
+      } else {
+        hmTip.style.display = "none";
+      }
+    });
+    hmCanvas.addEventListener("mouseleave", () => { hmTip.style.display = "none"; });
+
+    // ICC tooltip
+    const iccCanvas = document.getElementById("canvas-icc");
+    const iccTip = document.getElementById("icc-tooltip");
+    iccCanvas.addEventListener("mousemove", e => {
+      const m = state.plotMeta.icc;
+      if (!m || !state.results) return;
+      const rect = iccCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      if (mx < m.pad.l || mx > m.w - m.pad.r) { iccTip.style.display = "none"; return; }
+      const th = clamp(m.map.invX(mx), -4, 4);
+      const lines = [`θ = ${th.toFixed(2)}`];
+      Array.from(state.selectedIccItems).slice(0, 5).forEach(idx => {
+        const p = sigmoid(state.results.irtPooled.a[idx] * (th - state.results.irtPooled.b[idx]));
+        lines.push(`${state.itemNames[idx]}: P = ${p.toFixed(3)}`);
+      });
+      iccTip.style.display = "block";
+      iccTip.style.left = Math.min(rect.width - 140, mx + 12) + "px";
+      iccTip.style.top = "14px";
+      iccTip.innerHTML = lines.join("<br/>");
+    });
+    iccCanvas.addEventListener("mouseleave", () => { iccTip.style.display = "none"; });
+
+    // TIF tooltip
+    const tifCanvas = document.getElementById("canvas-tif");
+    const tifTip = document.getElementById("tif-tooltip");
+    tifCanvas.addEventListener("mousemove", e => {
+      const m = state.plotMeta.tif;
+      if (!m || !state.results) return;
+      const rect = tifCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      if (mx < m.pad.l || mx > m.w - m.pad.r) { tifTip.style.display = "none"; return; }
+      const th = clamp(m.map.invX(mx), -4, 4);
+      let sumI = 0;
+      for (let j = 0; j < state.results.k; j++) {
+        const a = state.results.irtPooled.a[j];
+        const b = state.results.irtPooled.b[j];
+        const p = sigmoid(a * (th - b));
+        sumI += a * a * p * (1 - p);
+      }
+      const se = sumI > 1e-6 ? 1 / Math.sqrt(sumI) : 3.5;
+      tifTip.style.display = "block";
+      tifTip.style.left = Math.min(rect.width - 130, mx + 12) + "px";
+      tifTip.style.top = "14px";
+      tifTip.innerHTML = `θ = ${th.toFixed(2)}<br/>I(θ) = ${sumI.toFixed(3)}<br/>SE(θ) = ${se.toFixed(3)}`;
+    });
+    tifCanvas.addEventListener("mouseleave", () => { tifTip.style.display = "none"; });
+
+    // DIF tooltip
+    const difCanvas = document.getElementById("canvas-dif-icc");
+    const difTip = document.getElementById("dif-tooltip");
+    difCanvas.addEventListener("mousemove", e => {
+      const m = state.plotMeta.dif;
+      if (!m) return;
+      const rect = difCanvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      if (mx < m.pad.l || mx > m.w - m.pad.r) { difTip.style.display = "none"; return; }
+      const th = clamp(m.map.invX(mx), -4, 4);
+      const pA = sigmoid(m.d.aA * (th - m.d.bA));
+      const pB = sigmoid(m.d.aB * (th - m.d.bB));
+      difTip.style.display = "block";
+      difTip.style.left = Math.min(rect.width - 150, mx + 12) + "px";
+      difTip.style.top = "14px";
+      difTip.innerHTML = `θ = ${th.toFixed(2)}<br/>P_A = ${pA.toFixed(3)}<br/>P_B = ${pB.toFixed(3)}<br/>|Δ| = ${Math.abs(pA - pB).toFixed(3)}`;
+    });
+    difCanvas.addEventListener("mouseleave", () => { difTip.style.display = "none"; });
+  }
+
+  // =========================================================================
+  // 10. UI HELPERS & EVENT WIRING
+  // =========================================================================
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.style.display = "none"; }, 2600);
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function wireEvents() {
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        state.activeTab = target;
+        document.querySelectorAll(".tab-btn").forEach(b => {
+          const isActive = b === btn;
+          b.classList.toggle("active", isActive);
+          b.setAttribute("aria-selected", isActive ? "true" : "false");
+        });
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+        document.getElementById(target).classList.add("active");
+        requestAnimationFrame(redrawActiveTabPlots);
+      });
+    });
+
+    // Generator
+    document.getElementById("btn-generate").addEventListener("click", () => {
+      const ds = generateSyntheticData({
+        seed: Number(document.getElementById("gen-seed").value),
+        nA: Number(document.getElementById("gen-na").value),
+        nB: Number(document.getElementById("gen-nb").value),
+        k: Number(document.getElementById("gen-k").value),
+        shiftB: Number(document.getElementById("gen-shift").value),
+        unifDif: Number(document.getElementById("gen-unif").value),
+        nonUnifDif: Number(document.getElementById("gen-nonunif").value)
+      });
+      state.groups = ds.groups;
+      state.matrix = ds.matrix;
+      state.itemNames = ds.itemNames;
+      state.seed = ds.seed;
+      state.selectedIccItems = new Set([0, 1, 2, 3, Math.min(7, ds.itemNames.length - 1)]);
+      state.selectedDifItem = Math.min(3, ds.itemNames.length - 1);
+      runFullAudit();
+      renderAll();
+      showToast(`Generated dataset (N=${state.matrix.length}, k=${state.itemNames.length})`);
+    });
+
+    document.getElementById("btn-reset-default").addEventListener("click", () => {
+      document.getElementById("gen-seed").value = 202604;
+      document.getElementById("gen-na").value = 200;
+      document.getElementById("gen-nb").value = 200;
+      document.getElementById("gen-k").value = 10;
+      document.getElementById("gen-shift").value = "0.00";
+      document.getElementById("gen-unif").value = "1.25";
+      document.getElementById("gen-nonunif").value = "1.10";
+      document.getElementById("btn-generate").click();
+    });
+
+    // CSV Parser & Upload
+    document.getElementById("btn-parse-csv").addEventListener("click", () => {
+      try {
+        const text = document.getElementById("csv-input").value;
+        const parsed = parseCsvText(text);
+        state.groups = parsed.groups;
+        state.matrix = parsed.matrix;
+        state.itemNames = parsed.itemNames;
+        state.selectedIccItems = new Set([0, 1, 2, Math.min(3, parsed.itemNames.length - 1)]);
+        state.selectedDifItem = 0;
+        runFullAudit();
+        renderAll();
+        document.getElementById("csv-status").textContent =
+          `Loaded ${parsed.matrix.length} rows × ${parsed.itemNames.length} items successfully.`;
+        showToast("CSV parsed and audited.");
+      } catch (err) {
+        document.getElementById("csv-status").textContent = "Error: " + err.message;
+        showToast("CSV Error: " + err.message);
+      }
+    });
+
+    document.getElementById("csv-file").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById("csv-input").value = ev.target.result;
+        document.getElementById("btn-parse-csv").click();
+      };
+      reader.readAsText(file);
+    });
+
+    document.getElementById("btn-load-sample-csv").addEventListener("click", () => {
+      document.getElementById("csv-input").value = datasetToCsv();
+      showToast("Active dataset populated into CSV box.");
+    });
+
+    // Matrix toggle
+    document.getElementById("btn-mat-corr").addEventListener("click", () => {
+      state.matrixMode = "corr";
+      document.getElementById("btn-mat-corr").classList.add("active");
+      document.getElementById("btn-mat-cov").classList.remove("active");
+      drawHeatmap();
+    });
+    document.getElementById("btn-mat-cov").addEventListener("click", () => {
+      state.matrixMode = "cov";
+      document.getElementById("btn-mat-cov").classList.add("active");
+      document.getElementById("btn-mat-corr").classList.remove("active");
+      drawHeatmap();
+    });
+
+    // ICC Select All / None
+    document.getElementById("btn-icc-all").addEventListener("click", () => {
+      state.selectedIccItems = new Set(state.itemNames.map((_, i) => i));
+      document.querySelectorAll("#icc-checklist input").forEach(el => { el.checked = true; });
+      drawIccPlot();
+    });
+    document.getElementById("btn-icc-none").addEventListener("click", () => {
+      state.selectedIccItems.clear();
+      document.querySelectorAll("#icc-checklist input").forEach(el => { el.checked = false; });
+      drawIccPlot();
+    });
+
+    // PA Recalculate
+    document.getElementById("btn-rerun-pa").addEventListener("click", () => {
+      state.paIters = Number(document.getElementById("pa-iters").value) || 50;
+      runFullAudit();
+      renderAll();
+      showToast(`Horn's PA updated (${state.paIters} iterations).`);
+    });
+
+    // Export Actions
+    const copyTextarea = (id, label) => {
+      const ta = document.getElementById(id);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(`${label} copied to clipboard.`);
+      } catch (e) {
+        showToast("Select text and press Ctrl+C to copy.");
+      }
+    };
+
+    document.getElementById("btn-copy-latex").addEventListener("click", () => {
+      copyTextarea("latex-output", "LaTeX tables");
+    });
+
+    document.getElementById("btn-copy-bibtex").addEventListener("click", () => {
+      copyTextarea("bibtex-output", "BibTeX citation");
+    });
+
+    document.getElementById("btn-copy-citation").addEventListener("click", () => {
+      copyTextarea("citation-cff-output", "CITATION.cff");
+    });
+
+    document.getElementById("btn-copy-license").addEventListener("click", () => {
+      const el = document.getElementById("mit-license-text");
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      try {
+        document.execCommand("copy");
+        showToast("MIT License copied to clipboard.");
+      } catch (e) {
+        showToast("Expand MIT License and press Ctrl+C to copy.");
+      }
+      sel.removeAllRanges();
+    });
+
+    document.getElementById("footer-license-link").addEventListener("click", e => {
+      e.preventDefault();
+      state.activeTab = "tab-export";
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        b.classList.toggle("active", b.dataset.tab === "tab-export");
+      });
+      document.querySelectorAll(".tab-panel").forEach(p => {
+        p.classList.toggle("active", p.id === "tab-export");
+      });
+      const details = document.getElementById("export-license-details");
+      if (details) {
+        details.open = true;
+        details.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    });
+
+    document.getElementById("btn-dl-json").addEventListener("click", () => {
+      const payload = {
+        metadata: {
+          title: ATTRIBUTION.title,
+          author: ATTRIBUTION.author,
+          year: ATTRIBUTION.year,
+          license: ATTRIBUTION.license,
+          version: ATTRIBUTION.version
+        },
+        seed: state.seed,
+        itemNames: state.itemNames,
+        selfCheck: state.selfCheck,
+        results: state.results
+      };
+      downloadFile("invariance_diagnostics.json", JSON.stringify(payload, null, 2), "application/json");
+      showToast("Downloaded invariance_diagnostics.json");
+    });
+
+    document.getElementById("btn-dl-csv").addEventListener("click", () => {
+      downloadFile("invariance_dataset.csv", datasetToCsv(), "text/csv");
+      showToast("Downloaded invariance_dataset.csv");
+    });
+
+    // Debounced resize handler via ResizeObserver + window resize
+    let resizeRaf = null;
+    const scheduleRedraw = () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(redrawActiveTabPlots);
+    };
+    window.addEventListener("resize", scheduleRedraw);
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(scheduleRedraw);
+      document.querySelectorAll(".canvas-wrap").forEach(el => ro.observe(el));
+    }
+
+    bindTooltips();
+  }
+
+  // =========================================================================
+  // 11. BOOTSTRAP
+  // =========================================================================
+  window.addEventListener("DOMContentLoaded", () => {
+    const initial = generateSyntheticData({
+      seed: 202604, nA: 200, nB: 200, k: 10, shiftB: 0.0, unifDif: 1.25, nonUnifDif: 1.10
+    });
+    state.groups = initial.groups;
+    state.matrix = initial.matrix;
+    state.itemNames = initial.itemNames;
+    state.seed = initial.seed;
+    state.selectedIccItems = new Set([0, 1, 2, 3, 7]);
+    state.selectedDifItem = 3;
+
+    wireEvents();
+    runFullAudit();
+    renderAll();
+  });
+})();
+</script>
+</body>
+</html>
