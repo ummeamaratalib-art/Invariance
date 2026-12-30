@@ -1,4 +1,4 @@
-#Invariance 
+Invariance 
 Multi-Method Psychometric & Measurement-Invariance Auditor
 ​INVARIANCE is a deterministic, zero-backend, single-file browser instrument for auditing dichotomous (0/1) psychological, educational, and survey datasets. All linear algebra, statistical estimation, visualization, and reporting run 100% locally in pure JavaScript with zero external dependencies, network calls, or black-box models.
 ​Author: Umme Amara Talib (2026)
